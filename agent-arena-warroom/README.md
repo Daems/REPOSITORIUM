@@ -118,6 +118,21 @@ Reads every `replays/*.jsonl`, counts `failure_label` values per competition, an
 prints the top failure labels. Handles a missing or empty replay directory
 gracefully.
 
+## Submission candidates
+
+Curated, tracked deliverables live under `submissions/`. The first is
+`submissions/okf_skill_lift/` — a four-skill BenchFlow skill set for the
+`benchflow_skill_lift` competition (derived from an OKF agent-readable knowledge
+report), with a `MANIFEST.yaml`, reference docs, and two local linter scripts
+(`okf_lint.py`, `claim_ledger_check.py`). Intake provenance and the changes made
+to the supplied pack are recorded in `submissions/okf_skill_lift/WARROOM_INTAKE.md`;
+the pack and its scripts are exercised by `tests/test_submission_skill_pack.py`.
+
+Two net-new skills from that pack were promoted into the core library:
+`skills/okf-knowledge-packaging` and `skills/anti-flattening-creative-context`.
+(The pack's other two skills duplicate existing core skills and were kept only
+inside the submission for self-containment.)
+
 ## Optional: BENCHFLOW_DRAGONBUS (hot data plane)
 
 `dragonbus/` is an **optional, opt-in** Rust shared-memory transport for

@@ -8,3 +8,6 @@ venv/
 replays/*.jsonl
 submissions/*
 !submissions/.gitkeep
+# Tracked submission candidates (curated deliverables, not ephemeral run output).
+!submissions/okf_skill_lift/
+!submissions/okf_skill_lift/**
