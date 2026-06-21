@@ -1,0 +1,18 @@
+# Example only. Producer owns the IPC namespace; the consumer joins it.
+# Fix #5: container IPC, not host IPC, unless host-wide visibility is wanted.
+#
+#   docker run -d --name shm_owner --ipc=shareable native-audio-ingress
+#   docker run -d --ipc=container:shm_owner inference-dsp-pipeline
+services:
+  producer-node:
+    image: native-audio-ingress:latest
+    ipc: "shareable"           # this container owns the IPC namespace
+    shm_size: "64m"            # sizes /dev/shm for the segment
+    restart: unless-stopped
+
+  consumer-dsp:
+    image: inference-dsp-pipeline:latest
+    ipc: "service:producer-node"   # join the producer's namespace
+    depends_on:
+      - producer-node
+    restart: unless-stopped

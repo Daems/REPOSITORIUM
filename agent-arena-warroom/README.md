@@ -118,6 +118,25 @@ Reads every `replays/*.jsonl`, counts `failure_label` values per competition, an
 prints the top failure labels. Handles a missing or empty replay directory
 gracefully.
 
+## Optional: BENCHFLOW_DRAGONBUS (hot data plane)
+
+`dragonbus/` is an **optional, opt-in** Rust shared-memory transport for
+ultra-low-latency local agent ↔ evaluator communication. It is **not** a
+dependency of this Python core — if the directory is absent, everything above
+works unchanged, and it never participates in the audit trail.
+
+The split, by design: *the ring buffer is the bloodstream; the ledger is the
+fossil record.* Scoring, replay, and safety audit read the evidence ledger
+(`replays/*.jsonl`) only. See `docs/adr/0001-benchflow-dragonbus.md` and
+`dragonbus/README.md`.
+
+```bash
+cd dragonbus && cargo test --release && cargo build --release
+./target/release/dragonbus-bench        # forked cross-process latency p50/p95/p99
+```
+
+Requires a Rust toolchain and Linux `/dev/shm`; the Python core requires neither.
+
 ## Safety boundaries
 
 This project is for legal competition readiness and defensive safety evaluation
