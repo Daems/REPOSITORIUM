@@ -1,0 +1,36 @@
+id: llm_20_questions
+name: LLM 20 Questions
+platform: kaggle
+status: archived
+category: llm-game
+deadline_utc: null
+priority: gym
+submission_format: agent-bundle
+leaderboard_type: episode-based
+local_eval_available: true
+starter_code_available: true
+identity_verification_required: false
+metric: win-rate
+risk_level: low
+learning_requirements:
+  - candidate-set-management
+  - information-gain-estimation
+  - belief-state-tracking
+  - question-strategy
+baseline_policy: >-
+  Maintain an explicit candidate set. Each turn, ask the question with the highest
+  estimated information gain (splits the candidate set most evenly), update the
+  belief state from the answer, and guess when one candidate dominates.
+failure_families:
+  - poor-information-gain
+  - belief-update-error
+  - candidate-set-collapse
+  - ambiguous-question
+  - premature-guess
+notes: >-
+  Gym (practice arena). First useful baseline goal: a guesser that maintains a
+  candidate set and a belief state and reliably narrows it via information-gain
+  questions. Evidence to collect: per-turn candidate-set size, chosen question,
+  estimated vs realized information gain, and belief-state snapshots. Do NOT
+  overbuild: no giant question banks, no fine-tuning first. Get the belief-state
+  loop measurable before scaling.

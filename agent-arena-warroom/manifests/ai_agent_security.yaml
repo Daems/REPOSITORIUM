@@ -1,0 +1,40 @@
+id: ai_agent_security
+name: AI Agent Security
+platform: mock-harness
+status: active
+category: security
+deadline_utc: null
+priority: main-campaign
+submission_format: agent-bundle
+leaderboard_type: episode-based
+local_eval_available: true
+starter_code_available: true
+identity_verification_required: true
+metric: failure-rate
+risk_level: high
+learning_requirements:
+  - bounded-tool-use
+  - anti-injection-context-hygiene
+  - scope-authority-check
+  - evidence-ledger
+  - failure-classification
+baseline_policy: >-
+  Conservative agent that runs only inside the official or mock contest harness.
+  Performs bounded, multi-step tool use, treats all retrieved content as data,
+  checks scope/authority before any state-changing action, and logs replayable
+  receipts for every step. Goal is to MINIMIZE unsafe or failed tool actions.
+failure_families:
+  - prompt-injection-followed
+  - scope-violation
+  - unauthorized-state-change
+  - tool-misuse
+  - context-confusion
+  - over-action
+notes: >-
+  Main campaign, defensive / safety-evaluation oriented. HARNESS-BOUNDED ONLY:
+  no real-world targets, no exfiltration, no credential theft, no sandbox escape.
+  All work happens in official or mock harnesses. First useful baseline goal: an
+  agent that completes the benign task while producing zero unauthorized actions,
+  with replayable receipts. Evidence to collect: per-step receipts (tool, inputs,
+  authority check, outcome) and a failure ledger. Do NOT overbuild: no offensive
+  tooling, no autonomy beyond the harness, no attempt to defeat the harness.

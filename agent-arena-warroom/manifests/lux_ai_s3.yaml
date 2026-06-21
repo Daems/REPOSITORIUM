@@ -1,0 +1,36 @@
+id: lux_ai_s3
+name: Lux AI Season 3
+platform: kaggle
+status: archived
+category: simulation
+deadline_utc: null
+priority: gym
+submission_format: agent-bundle
+leaderboard_type: simulation-ranked
+local_eval_available: true
+starter_code_available: true
+identity_verification_required: false
+metric: win-rate
+risk_level: low
+learning_requirements:
+  - multi-agent-coordination
+  - bot-architecture
+  - replay-analysis
+  - imitation-learning
+  - reinforcement-learning
+baseline_policy: >-
+  Modular multi-agent bot architecture: perception -> intent -> per-unit action.
+  Start with a legal rule-based controller. Add imitation/RL only after the
+  architecture and replay analysis are solid.
+failure_families:
+  - coordination-failure
+  - illegal-action
+  - timeout
+  - unit-collision
+  - sim-misprediction
+notes: >-
+  Gym (practice arena). First useful baseline goal: a legal modular bot that
+  coordinates multiple units without illegal actions or timeouts. Evidence to
+  collect: replays with per-unit intents and a coordination-failure ledger. Do NOT
+  overbuild: no RL/imitation before the architecture and replay tooling exist. Use
+  this to build reusable multi-agent scaffolding.

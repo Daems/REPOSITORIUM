@@ -1,0 +1,37 @@
+id: benchflow_skill_lift
+name: BenchFlow Skill Lift
+platform: kaggle
+status: active
+category: skill-lift
+deadline_utc: null
+priority: main-campaign
+submission_format: agent-bundle
+leaderboard_type: episode-based
+local_eval_available: true
+starter_code_available: true
+identity_verification_required: false
+metric: lift
+risk_level: medium
+learning_requirements:
+  - skill-authoring
+  - procedural-decomposition
+  - regression-tracking
+  - ab-measurement
+baseline_policy: >-
+  Static SKILL.md library only. Start with short, concrete procedural skills
+  (scope check, evidence ledger, anti-injection, verifier-first debugging,
+  reversible edits, safe productivity actions). Measure lift of agent + skills
+  vs agent alone on the same tasks.
+failure_families:
+  - no-lift
+  - regression-introduced
+  - skill-misapplied
+  - skill-too-vague
+  - over-triggering
+notes: >-
+  Main campaign. First useful baseline goal: a static SKILL.md library that shows
+  measurable positive lift on at least one task family with no regressions. Evidence
+  to collect: per-task before/after scores (with vs without skill), and a regression
+  list. Do NOT overbuild: no dynamic skill generation, no long essays, no skills that
+  moralize. Keep each skill short and procedural; prefer measuring lift over adding
+  more skills.

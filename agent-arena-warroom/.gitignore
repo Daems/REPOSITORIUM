@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Logged run data: keep the directories (via .gitkeep) but not the contents.
+replays/*.jsonl
+submissions/*
+!submissions/.gitkeep

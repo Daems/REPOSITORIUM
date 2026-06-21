@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-arena-warroom/schemas/agent_arena.schema.json",
+  "title": "Agent Arena",
+  "description": "Top-level schema tying together the warroom: meta, competitions, skills, safety, evaluation, and the weekly operating cycle.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["meta", "competitions", "skills", "safety_and_integrity", "evaluation", "weekly_operating_cycle"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["version", "name"],
+      "properties": {
+        "version": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "core_loop": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "competitions": {
+      "type": "array",
+      "description": "References to competition manifests by id.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "manifest"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "manifest": { "type": "string", "description": "Relative path to the manifest file." }
+        }
+      }
+    },
+    "skills": {
+      "type": "array",
+      "description": "References to BenchFlow-compatible skill folders.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "path"],
+        "properties": {
+          "name": { "type": "string" },
+          "path": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "safety_and_integrity": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["boundaries"],
+      "properties": {
+        "boundaries": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "harness_bounded_only": { "type": "boolean" },
+        "authorization_required_for": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["records"],
+      "properties": {
+        "records": {
+          "type": "array",
+          "description": "Record types produced during evaluation.",
+          "items": { "type": "string" }
+        },
+        "schemas": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "weekly_operating_cycle": {
+      "type": "array",
+      "description": "Ordered phases of the weekly operating cycle.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["phase", "goal"],
+        "properties": {
+          "phase": { "type": "string" },
+          "goal": { "type": "string" }
+        }
+      }
+    }
+  }
+}

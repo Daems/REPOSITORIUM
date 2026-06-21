@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-arena-warroom"
+version = "0.1.0"
+description = "Local-first readiness system for Kaggle-style agentic competitions."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "pyyaml>=6.0",
+    "jsonschema>=4.20",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+
+[tool.setuptools]
+# This project is a scaffold of scripts + data, not an importable package.
+py-modules = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

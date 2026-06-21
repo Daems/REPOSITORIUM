@@ -1,0 +1,35 @@
+id: lux_ai_s2
+name: Lux AI Season 2
+platform: kaggle
+status: archived
+category: simulation
+deadline_utc: null
+priority: gym
+submission_format: agent-bundle
+leaderboard_type: simulation-ranked
+local_eval_available: true
+starter_code_available: true
+identity_verification_required: false
+metric: win-rate
+risk_level: low
+learning_requirements:
+  - resource-economy-modeling
+  - map-control
+  - unit-planning
+  - multi-agent-coordination
+  - replay-analysis
+baseline_policy: >-
+  Rule-based economy bot: manage resource collection, secure map control, and plan
+  unit production/movement. Legal and deterministic first; learning later.
+failure_families:
+  - resource-starvation
+  - map-control-loss
+  - illegal-action
+  - unit-planning-error
+  - timeout
+notes: >-
+  Gym (practice arena). First useful baseline goal: a legal economy bot that does
+  not starve and holds some map control against a passive opponent. Evidence to
+  collect: replays of resource curves, map-control snapshots, and a planning-error
+  ledger. Do NOT overbuild: no RL first, no global optimizer. Focus on a robust
+  resource economy and unit planning loop.
