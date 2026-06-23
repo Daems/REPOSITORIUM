@@ -36,6 +36,7 @@ def test_all_schemas_are_valid_json_schema():
         "replay_record.schema.json",
         "failure_record.schema.json",
         "agent_arena.schema.json",
+        "lift_record.schema.json",
     ):
         schema = json.loads((SCHEMA_DIR / name).read_text())
         Draft202012Validator.check_schema(schema)

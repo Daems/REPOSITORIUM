@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-arena-warroom/schemas/lift_record.schema.json",
+  "title": "Lift Record",
+  "description": "One task's paired baseline-vs-with-skill result. Stored as a line in reports/lift/{suite_id}.jsonl.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "suite_id",
+    "competition_id",
+    "skill",
+    "task_id",
+    "metric",
+    "higher_is_better",
+    "baseline_score",
+    "with_skill_score",
+    "lift",
+    "improved",
+    "regressed",
+    "timestamp_utc"
+  ],
+  "properties": {
+    "suite_id": { "type": "string" },
+    "competition_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "skill": {
+      "type": "string",
+      "description": "The skill under test (the thing whose lift is being measured)."
+    },
+    "task_id": { "type": "string" },
+    "metric": {
+      "type": "string",
+      "description": "Name of the score metric (e.g. score, pass_rate, logloss)."
+    },
+    "higher_is_better": { "type": "boolean" },
+    "baseline_score": {
+      "type": "number",
+      "description": "Score for the agent WITHOUT the skill."
+    },
+    "with_skill_score": {
+      "type": "number",
+      "description": "Score for the agent WITH the skill."
+    },
+    "lift": {
+      "type": "number",
+      "description": "Improvement, oriented so positive always means better (sign-adjusted by higher_is_better)."
+    },
+    "improved": { "type": "boolean", "description": "lift > tie_epsilon." },
+    "regressed": { "type": "boolean", "description": "lift < -tie_epsilon." },
+    "timestamp_utc": { "type": "string" },
+    "notes": { "type": ["string", "null"], "default": null }
+  }
+}

@@ -1,0 +1,34 @@
+# Demo task set for the skill-lift harness.
+#
+# This uses the built-in "recorded" runner: baseline_score and with_skill_score
+# are pre-recorded numbers, so the harness is fully runnable offline with no LLM,
+# no credentials, and no network. In a real run you populate these two numbers
+# per task by executing an agent WITHOUT and WITH the skill and scoring each;
+# see scripts/measure_lift.py --runner-module for plugging in a live runner.
+#
+# This demo intentionally includes a tie and a regression so the summary proves
+# it reports them honestly rather than only showing wins.
+suite_id: okf_skill_lift_demo
+competition_id: benchflow_skill_lift
+skill: okf-knowledge-packaging
+metric: score
+higher_is_better: true
+tasks:
+  - task_id: package_tool_catalog
+    baseline_score: 0.40
+    with_skill_score: 0.78
+    notes: agent-readable bundle with typed frontmatter
+  - task_id: llms_txt_routing
+    baseline_score: 0.55
+    with_skill_score: 0.81
+  - task_id: prose_to_concept_index
+    baseline_score: 0.60
+    with_skill_score: 0.74
+  - task_id: preserve_constraints
+    baseline_score: 0.50
+    with_skill_score: 0.50
+    notes: tie - skill neither helped nor hurt here
+  - task_id: minimal_routing_only
+    baseline_score: 0.70
+    with_skill_score: 0.64
+    notes: regression - skill over-built when a tiny index sufficed

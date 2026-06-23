@@ -118,6 +118,36 @@ Reads every `replays/*.jsonl`, counts `failure_label` values per competition, an
 prints the top failure labels. Handles a missing or empty replay directory
 gracefully.
 
+## How to measure skill lift
+
+The point of the `skill-lift` category is to *prove* a skill helps, not assert
+it. `measure_lift.py` runs a task set under two conditions — without the skill
+(`baseline`) and with it (`with_skill`) — and reports per-task and aggregate
+lift, oriented so positive always means better (it respects `higher_is_better`,
+so for metrics like logloss a lower score still reads as positive lift).
+
+```bash
+python scripts/measure_lift.py --taskset tasksets/okf_skill_lift_demo.yaml
+```
+
+It writes one `lift_record` per task (validated against
+`arena_schema/lift_record.schema.json`) to `reports/lift/{suite_id}.jsonl` and
+prints wins / ties / regressions plus mean lift. Use it as a CI gate:
+
+```bash
+python scripts/measure_lift.py --taskset tasksets/okf_skill_lift_demo.yaml \
+    --gate --max-regressions 0      # exit nonzero unless lift>0 and no regressions
+```
+
+The built-in **recorded** runner reads `baseline_score`/`with_skill_score` from
+the task set, so it runs fully offline with no LLM or network — useful for wiring
+the loop and for tests. To score with a live agent, plug in a runner:
+
+```bash
+python scripts/measure_lift.py --taskset ts.yaml \
+    --runner-module path/to/runner.py::run_task   # run_task(task, condition) -> float
+```
+
 ## Submission candidates
 
 Curated, tracked deliverables live under `submissions/`. The first is
