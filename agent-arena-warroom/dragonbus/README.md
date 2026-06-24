@@ -62,8 +62,18 @@ See `docker-compose.example.yml`. Producer owns the namespace
 only; no network transport. Documented fallback (not yet implemented): Unix
 domain sockets / plain files when shared IPC is unavailable.
 
+## Recently hardened (from PR review)
+
+- Consumer rejects a corrupt/oversized frame `len` (> `PAYLOAD_SIZE`) **before**
+  copying, so a bad header can't over-read past its slot into adjacent shared
+  memory. The poisoned slot is dropped so the ring stays drainable.
+- `Producer::create_reclaiming(name, stale_after)` recovers a leftover segment
+  from a SIGKILLed producer: it probes the producer heartbeat and only unlinks +
+  recreates if the previous owner looks dead, returning `LiveProducerPresent`
+  otherwise. `Producer::unlink(name)` supports controlled teardown.
+
 ## Not yet done (tracked in the ADR checklist)
 
-- Full corruption-test matrix (consumer-crash recovery).
+- Consumer-crash recovery in the corruption-test matrix.
 - UDS/file fallback implementation.
 - Multi-consumer / MPSC variants (current design is strictly SPSC).

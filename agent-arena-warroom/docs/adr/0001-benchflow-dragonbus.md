@@ -96,9 +96,11 @@ may still copy once into the slot unless it can write directly into the mapping.
 - [x] dropped-frame counter
 - [x] producer/consumer heartbeat fields
 - [x] benchmark harness (p50/p95/p99) over a real cross-process mapping
-- [ ] corruption test matrix (producer restart, consumer crash, stale segment,
-      version mismatch) — partial; restart/stale/version covered by header, crash
-      recovery is future work
+- [x] oversized/corrupt frame `len` rejected before copy (no over-read past slot)
+- [x] stale-segment recovery (`create_reclaiming` probes producer heartbeat;
+      refuses to clobber a live owner; `unlink` for controlled teardown)
+- [ ] corruption test matrix — producer restart / stale segment / version
+      mismatch / oversized len covered; consumer-crash recovery still future work
 - [ ] Unix-domain-socket / file fallback path — documented, not yet implemented
 
 ## Consequences

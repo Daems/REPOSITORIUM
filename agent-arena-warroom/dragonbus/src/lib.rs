@@ -112,6 +112,8 @@ pub enum DragonbusError {
     Timeout,
     PayloadTooLarge { len: usize, max: usize },
     OutputTooSmall { needed: usize, have: usize },
+    CorruptFrame { len: usize, max: usize },
+    LiveProducerPresent,
 }
 
 impl std::fmt::Display for DragonbusError {
@@ -129,6 +131,12 @@ impl std::fmt::Display for DragonbusError {
             }
             DragonbusError::OutputTooSmall { needed, have } => {
                 write!(f, "output buffer too small: need {needed}, have {have}")
+            }
+            DragonbusError::CorruptFrame { len, max } => {
+                write!(f, "corrupt frame header: len {len} > slot payload {max}")
+            }
+            DragonbusError::LiveProducerPresent => {
+                write!(f, "a live producer already owns this segment")
             }
         }
     }
@@ -244,10 +252,96 @@ impl Producer {
             c.head.store(0, Ordering::Relaxed);
             c.tail.store(0, Ordering::Relaxed);
             c.dropped.store(0, Ordering::Relaxed);
+            // Stamp an initial heartbeat so a just-created (but not-yet-beating)
+            // producer is not mistaken for stale by `create_reclaiming`.
+            c.producer_heartbeat_ns.store(now_ns(), Ordering::Relaxed);
             c.state.store(STATE_READY, Ordering::Release);
         }
 
         Ok(Producer { name: cname, fd, ptr })
+    }
+
+    /// Create, reclaiming a *stale* leftover segment if one exists.
+    ///
+    /// A producer killed with SIGKILL never runs `Drop`, so its shm object
+    /// lingers and a plain `create` hits `EEXIST` forever. This variant keeps the
+    /// live-segment protection: on `EEXIST` it probes the existing segment's
+    /// producer heartbeat and only unlinks + recreates if the previous owner
+    /// looks dead (no heartbeat within `stale_after`). If a live producer is
+    /// present it returns `LiveProducerPresent` rather than clobbering it.
+    ///
+    /// Relies on the producer calling `heartbeat()` regularly; pick `stale_after`
+    /// comfortably larger than your heartbeat interval. (A surviving consumer on
+    /// the old mapping keeps working but is detached from the new segment.)
+    pub fn create_reclaiming(name: &str, stale_after: Duration) -> Result<Self> {
+        match Self::create(name) {
+            Ok(p) => Ok(p),
+            Err(DragonbusError::Os(e)) if e.raw_os_error() == Some(libc::EEXIST) => {
+                let cname = shm_name(name);
+                if Self::probe_is_stale(&cname, stale_after) {
+                    unsafe { libc::shm_unlink(cname.as_ptr()) };
+                    Self::create(name)
+                } else {
+                    Err(DragonbusError::LiveProducerPresent)
+                }
+            }
+            Err(e) => Err(e),
+        }
+    }
+
+    /// Explicitly remove a named segment (e.g. controlled teardown / init step).
+    /// Treats "already gone" (`ENOENT`) as success.
+    pub fn unlink(name: &str) -> Result<()> {
+        let cname = shm_name(name);
+        if unsafe { libc::shm_unlink(cname.as_ptr()) } != 0 {
+            let e = io::Error::last_os_error();
+            if e.raw_os_error() == Some(libc::ENOENT) {
+                return Ok(());
+            }
+            return Err(DragonbusError::Os(e));
+        }
+        Ok(())
+    }
+
+    /// Best-effort liveness probe of an existing segment. Returns true (stale) if
+    /// it is missing, incomplete, not READY, has the wrong magic, or its producer
+    /// heartbeat is absent / older than `stale_after`. Never mutates the segment.
+    fn probe_is_stale(cname: &CString, stale_after: Duration) -> bool {
+        unsafe {
+            let fd = libc::shm_open(cname.as_ptr(), libc::O_RDWR, 0o600);
+            if fd < 0 {
+                return true; // vanished or inaccessible -> let create retry
+            }
+            let mut st: libc::stat = std::mem::zeroed();
+            if libc::fstat(fd, &mut st) != 0 || (st.st_size as usize) < LAYOUT_SIZE {
+                libc::close(fd);
+                return true; // never finished initialization
+            }
+            let ptr = libc::mmap(
+                std::ptr::null_mut(),
+                LAYOUT_SIZE,
+                libc::PROT_READ | libc::PROT_WRITE,
+                libc::MAP_SHARED,
+                fd,
+                0,
+            );
+            if ptr == libc::MAP_FAILED {
+                libc::close(fd);
+                return true;
+            }
+            let layout = ptr as *mut SharedLayout;
+            let mut stale = true;
+            if (*layout).control.state.load(Ordering::Acquire) == STATE_READY
+                && (*layout).control.magic == MAGIC
+            {
+                let hb = (*layout).control.producer_heartbeat_ns.load(Ordering::Relaxed);
+                let age = now_ns().saturating_sub(hb);
+                stale = hb == 0 || age > stale_after.as_nanos() as u64;
+            }
+            libc::munmap(ptr, LAYOUT_SIZE);
+            libc::close(fd);
+            stale
+        }
     }
 
     #[inline]
@@ -459,6 +553,15 @@ impl Consumer {
         let idx = (head % BUFFER_CAPACITY as u64) as usize;
         let header = unsafe { (*self.ptr).slots[idx].header };
         let len = header.len as usize;
+        // Validate against the slot bound BEFORE trusting `len` for the copy. A
+        // corrupted/mismatched header with len > PAYLOAD_SIZE must not be allowed
+        // to read past the slot into adjacent shared memory (UB / data leak),
+        // even when the caller's `out` buffer is large enough.
+        if len > PAYLOAD_SIZE {
+            // Drop the poisoned slot so the consumer can make progress.
+            c.head.store(head.wrapping_add(1), Ordering::Release);
+            return Err(DragonbusError::CorruptFrame { len, max: PAYLOAD_SIZE });
+        }
         if len > out.len() {
             return Err(DragonbusError::OutputTooSmall {
                 needed: len,
@@ -566,6 +669,57 @@ mod tests {
             assert_eq!(h.seq, i);
             assert_eq!(&out[..8], &payload);
         }
+    }
+
+    #[test]
+    fn corrupt_oversized_len_rejected_without_overread() {
+        // A poisoned header with len > PAYLOAD_SIZE must be rejected before the
+        // copy, even when the caller's out buffer is huge (Codex P2 fix).
+        let name = unique_name("corrupt");
+        let p = Producer::create(&name).unwrap();
+        let c = Consumer::open(&name, Duration::from_secs(2)).unwrap();
+
+        p.try_push(0, 0, FrameKind::BinaryBlobRef, 0, b"ok").unwrap();
+        // Corrupt the slot header's len in shared memory.
+        unsafe {
+            (*p.ptr).slots[0].header.len = (PAYLOAD_SIZE + 4096) as u32;
+        }
+        let mut out = vec![0u8; PAYLOAD_SIZE * 2]; // big enough to pass out.len()
+        match c.try_pop(&mut out) {
+            Err(DragonbusError::CorruptFrame { len, max }) => {
+                assert_eq!(max, PAYLOAD_SIZE);
+                assert!(len > PAYLOAD_SIZE);
+            }
+            other => panic!("expected CorruptFrame, got {other:?}"),
+        }
+        // The poisoned slot was dropped, so the ring is drainable again.
+        assert!(c.try_pop(&mut out).unwrap().is_none());
+    }
+
+    #[test]
+    fn reclaims_stale_segment_but_not_live_one() {
+        let name = unique_name("stale");
+        // Simulate a SIGKILLed producer: create then forget so Drop never unlinks.
+        let dead = Producer::create(&name).unwrap();
+        std::mem::forget(dead);
+
+        // A live producer is present (fresh heartbeat from create), so a strict
+        // reclaim with a long staleness window must refuse to clobber it.
+        match Producer::create_reclaiming(&name, Duration::from_secs(3600)) {
+            Err(DragonbusError::LiveProducerPresent) => {}
+            other => panic!("expected LiveProducerPresent, got {:?}", other.map(|_| ())),
+        }
+
+        // With a zero staleness window the leftover counts as stale and is
+        // reclaimed (unlinked + recreated) successfully.
+        let revived = Producer::create_reclaiming(&name, Duration::from_secs(0)).unwrap();
+        revived.try_push(0, 0, FrameKind::Observation, 0, b"alive").unwrap();
+        // Cleanup handled by revived's Drop (owner unlink).
+    }
+
+    #[test]
+    fn unlink_missing_is_ok() {
+        Producer::unlink("dragonbus_test_definitely_absent_segment").unwrap();
     }
 
     #[test]
