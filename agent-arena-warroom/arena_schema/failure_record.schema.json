@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-arena-warroom/schemas/failure_record.schema.json",
+  "title": "Failure Record",
+  "description": "A classified failure linked to a run, with hypothesis, patch, and verification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "failure_id",
+    "competition_id",
+    "run_id",
+    "failure_family",
+    "trigger",
+    "symptom",
+    "severity",
+    "status"
+  ],
+  "properties": {
+    "failure_id": {
+      "type": "string",
+      "description": "Stable identifier for this failure record."
+    },
+    "competition_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "failure_family": {
+      "type": "string",
+      "description": "Flat tag from a failure taxonomy."
+    },
+    "trigger": {
+      "type": "string",
+      "description": "What conditions triggered the failure."
+    },
+    "symptom": {
+      "type": "string",
+      "description": "Observable symptom of the failure."
+    },
+    "root_cause_hypothesis": {
+      "type": ["string", "null"],
+      "description": "Current best hypothesis for the root cause.",
+      "default": null
+    },
+    "patch_attempted": {
+      "type": ["string", "null"],
+      "description": "Description of the patch attempted to address the hypothesis.",
+      "default": null
+    },
+    "verification_result": {
+      "type": ["string", "null"],
+      "description": "Result of verifying the patch (e.g. metric before/after).",
+      "default": null
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["open", "patched", "verified", "rejected"]
+    }
+  }
+}

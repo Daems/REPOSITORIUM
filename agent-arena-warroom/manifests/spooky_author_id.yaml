@@ -1,0 +1,36 @@
+id: spooky_author_id
+name: Spooky Author Identification
+platform: kaggle
+status: archived
+category: prediction
+deadline_utc: null
+priority: archive
+submission_format: csv
+leaderboard_type: public-private-split
+local_eval_available: true
+starter_code_available: false
+identity_verification_required: false
+metric: logloss
+risk_level: low
+learning_requirements:
+  - text-preprocessing
+  - tfidf-features
+  - logistic-regression
+  - cross-validation
+  - csv-submission-workflow
+baseline_policy: >-
+  NLP baseline: TF-IDF over char n-grams and word n-grams, multinomial logistic
+  regression, cross-validated on logloss. Produce a properly formatted CSV
+  submission with per-class probabilities.
+failure_families:
+  - overfitting
+  - feature-leakage
+  - bad-calibration
+  - submission-format-error
+  - cv-train-mismatch
+notes: >-
+  Warmup / archive. First useful baseline goal: a cross-validated TF-IDF + logistic
+  regression model and a valid CSV submission that beats the uniform-probability
+  baseline on logloss. Evidence to collect: CV logloss per fold, confusion matrix,
+  and a saved submission file. Do NOT overbuild: no deep models, no ensembles, no
+  embeddings first. Nail the CSV workflow and a calibrated linear baseline.

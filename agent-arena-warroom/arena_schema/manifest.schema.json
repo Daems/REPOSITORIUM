@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-arena-warroom/schemas/manifest.schema.json",
+  "title": "Competition Manifest",
+  "description": "Stable description of a single competition the warroom can intake and work.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "platform",
+    "status",
+    "category",
+    "priority",
+    "metric",
+    "risk_level"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable snake_case identifier. Used as filename stem and as competition_id everywhere.",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable competition name."
+    },
+    "platform": {
+      "type": "string",
+      "description": "Hosting platform, e.g. kaggle, internal, mock-harness."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "late-submission", "upcoming", "archived"]
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "simulation",
+        "prediction",
+        "security",
+        "skill-lift",
+        "strategy",
+        "llm-game",
+        "hybrid"
+      ]
+    },
+    "deadline_utc": {
+      "type": ["string", "null"],
+      "description": "ISO-8601 UTC deadline, or null if unknown / not applicable."
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["sprint", "main-campaign", "secondary-campaign", "gym", "archive"]
+    },
+    "submission_format": {
+      "type": ["string", "null"],
+      "description": "How a submission is produced, e.g. csv, agent-bundle, notebook, writeup."
+    },
+    "leaderboard_type": {
+      "type": ["string", "null"],
+      "description": "e.g. public-private-split, simulation-ranked, episode-based, none."
+    },
+    "local_eval_available": {
+      "type": "boolean"
+    },
+    "starter_code_available": {
+      "type": "boolean"
+    },
+    "identity_verification_required": {
+      "type": "boolean"
+    },
+    "metric": {
+      "type": "string",
+      "description": "Primary scoring metric, e.g. logloss, win-rate, lift, failure-rate."
+    },
+    "risk_level": {
+      "type": "string",
+      "enum": ["low", "medium", "high"]
+    },
+    "learning_requirements": {
+      "type": "array",
+      "description": "Flat tag vocabulary of skills/knowledge needed.",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "baseline_policy": {
+      "type": ["string", "null"],
+      "description": "Description of the first legal baseline policy to build."
+    },
+    "failure_families": {
+      "type": "array",
+      "description": "Flat tags of likely failure families for this competition.",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "notes": {
+      "type": ["string", "null"],
+      "description": "Free-form orientation notes. Keep concrete."
+    }
+  }
+}

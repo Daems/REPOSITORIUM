@@ -1,0 +1,19 @@
+[package]
+name = "dragonbus"
+version = "0.1.0"
+edition = "2021"
+description = "BENCHFLOW_DRAGONBUS: local-only POSIX shared-memory SPSC transport for the warroom hot data plane. Optional; not a dependency of the Python core."
+license = "MIT"
+publish = false
+
+[dependencies]
+libc = "0.2"
+
+[[bin]]
+name = "dragonbus-bench"
+path = "src/bin/bench.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

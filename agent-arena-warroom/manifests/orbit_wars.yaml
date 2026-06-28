@@ -1,0 +1,36 @@
+id: orbit_wars
+name: Orbit Wars
+platform: kaggle
+status: active
+category: simulation
+deadline_utc: null
+priority: sprint
+submission_format: agent-bundle
+leaderboard_type: simulation-ranked
+local_eval_available: true
+starter_code_available: true
+identity_verification_required: false
+metric: win-rate
+risk_level: low
+learning_requirements:
+  - orbital-mechanics-intuition
+  - arrival-time-prediction
+  - heuristic-policy-design
+  - replay-analysis
+baseline_policy: >-
+  Heuristic bot. Score reachable targets by predicted arrival time under simple
+  orbit-aware motion, send fleet to the best-value reachable target, hold reserves.
+  No learning. Deterministic and fully legal.
+failure_families:
+  - sim-misprediction
+  - illegal-action
+  - timeout
+  - resource-starvation
+  - oscillation
+notes: >-
+  Urgent simulation sprint. First useful baseline goal: a legal heuristic bot that
+  beats the do-nothing and random baselines using orbit-aware arrival prediction.
+  Evidence to collect: per-episode replay ledger (step, observation_summary, action,
+  legal, reward delta) and arrival-prediction error vs actual. Do NOT overbuild:
+  no RL, no search tree, no learned models first. Get the replay ledger and a
+  legal heuristic working before anything fancy.

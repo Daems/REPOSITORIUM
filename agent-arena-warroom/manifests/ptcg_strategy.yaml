@@ -1,0 +1,37 @@
+id: ptcg_strategy
+name: PTCG Strategy
+platform: kaggle
+status: active
+category: strategy
+deadline_utc: null
+priority: secondary-campaign
+submission_format: writeup
+leaderboard_type: none
+local_eval_available: false
+starter_code_available: false
+identity_verification_required: false
+metric: writeup-quality
+risk_level: low
+learning_requirements:
+  - card-metadata-modeling
+  - deck-graph-construction
+  - match-trace-analysis
+  - decision-failure-labeling
+  - evidence-backed-writing
+baseline_policy: >-
+  Build a card metadata table and a deck graph (cards -> synergies -> archetypes).
+  Replay match traces, label decision points, and tag decision failures. Produce
+  an evidence-backed writeup grounded in traces, not vibes.
+failure_families:
+  - misvalued-card
+  - sequencing-error
+  - prize-trade-miscalc
+  - matchup-misread
+  - resource-overcommit
+notes: >-
+  Secondary campaign. First useful baseline goal: a deck graph plus a labeled match
+  trace for one archetype, with at least one evidence-backed decision-failure claim.
+  Evidence to collect: card metadata, deck graph edges, match traces, and decision
+  failure labels tied to specific turns. Do NOT overbuild: no full match simulator,
+  no scraping, no exhaustive card database first. Start with one archetype and one
+  evidence chain.

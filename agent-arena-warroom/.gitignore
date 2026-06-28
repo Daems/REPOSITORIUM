@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Logged run data: keep the directories (via .gitkeep) but not the contents.
+replays/*.jsonl
+reports/lift/*.jsonl
+submissions/*
+!submissions/.gitkeep
+# Tracked submission candidates (curated deliverables, not ephemeral run output).
+!submissions/okf_skill_lift/
+!submissions/okf_skill_lift/**

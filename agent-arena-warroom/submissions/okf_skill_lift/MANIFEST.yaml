@@ -1,0 +1,13 @@
+package: okf-skill-lift-submission
+version: 0.1.0
+purpose: reusable skills for agent-readable knowledge packaging, context preservation, evidence hygiene, and verifier-oriented execution
+source_inspiration:
+  - uploaded bundle: Agent-Readable Knowledge and OKF Implementation Report
+benchflow_alignment:
+  submission_shape: folder of skill directories, each containing SKILL.md plus optional references and scripts
+  design_goal: maximize paired skill lift without increasing unsafe action rate
+skills:
+  - okf-knowledge-packaging
+  - anti-flattening-creative-context
+  - evidence-ledger-and-safety-gates
+  - workflow-verification-loop

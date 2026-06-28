@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-arena-warroom/schemas/replay_record.schema.json",
+  "title": "Replay Record",
+  "description": "One step of one episode of one run. Stored as a line in replays/{competition_id}.jsonl.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "competition_id",
+    "run_id",
+    "episode_id",
+    "step",
+    "timestamp_utc",
+    "observation_summary",
+    "action",
+    "legal"
+  ],
+  "properties": {
+    "competition_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "run_id": {
+      "type": "string",
+      "description": "Stable identifier for a single run (a sweep of episodes under one config)."
+    },
+    "episode_id": {
+      "type": "string",
+      "description": "Identifier for one episode/game/match inside a run."
+    },
+    "step": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "description": "ISO-8601 UTC timestamp of when the step was recorded."
+    },
+    "observation_summary": {
+      "type": "string",
+      "description": "Compact, human-readable summary of the observation at this step."
+    },
+    "action": {
+      "type": "string",
+      "description": "The action taken (serialized compactly)."
+    },
+    "legal": {
+      "type": "boolean",
+      "description": "Whether the action was legal under contest rules / harness."
+    },
+    "reward_or_score_delta": {
+      "type": ["number", "null"],
+      "description": "Reward or score change attributed to this step.",
+      "default": null
+    },
+    "terminal": {
+      "type": "boolean",
+      "description": "Whether this step ended the episode.",
+      "default": false
+    },
+    "failure_label": {
+      "type": ["string", "null"],
+      "description": "Flat failure tag if this step exhibited a failure, else null.",
+      "default": null
+    },
+    "notes": {
+      "type": ["string", "null"],
+      "default": null
+    }
+  }
+}
